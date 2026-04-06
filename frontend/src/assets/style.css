@@ -70,8 +70,8 @@ button {
   transition: background 0.2s;
 }
 
-#btn-submit  { background: #3498db; color: #fff; }
-#btn-submit:hover { background: #2980b9; }
+#btn-submit  { background: #3498db; color: #fff; transition: background 0.3s, transform 0.2s; }
+#btn-submit:hover { background: #2980b9; transform: scale(1.02); }
 
 #btn-cancelar { background: #e0e0e0; color: #333; }
 #btn-cancelar:hover { background: #c8c8c8; }
