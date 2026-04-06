@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { validarDatosTarea } = require('./utils');
+const { validarDatosTarea } = require('../src/utils/validations');
 
 test('Actividad 5 - Prueba 1: Regla de negocio - Título vacío produce error de validación', (t) => {
   const resultado = validarDatosTarea('', 'pendiente');
