@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Tareas softwareII</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>📋 Gestión de Tareas</h1>
+
+    <!-- Formulario -->
+
+    <section class="form-card">
+      <h2 id="form-title">Nueva Tarea</h2>
+      <form id="form-tarea">
+        <input type="hidden" id="tarea-id" />
+        <div class="field">
+          <label for="titulo">Título *</label>
+          <input type="text" id="titulo" placeholder="Título de la tarea" required />
+        </div>
+        <div class="field">
+          <label for="descripcion">Descripción</label>
+          <textarea id="descripcion" rows="3" placeholder="Descripción (opcional)"></textarea>
+        </div>
+        <div class="field">
+          <label for="estado">Estado</label>
+          <select id="estado">
+            <option value="pendiente">Pendiente</option>
+            <option value="completada">Completada</option>
+          </select>
+        </div>
+        <div class="buttons">
+          <button type="submit" id="btn-submit">Guardar</button>
+          <button type="button" id="btn-cancelar" style="display:none">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Lista de tareas -->
+    <section class="lista-seccion">
+      <h2>Tareas</h2>
+      <div id="lista-tareas">
+        <p class="vacio">No hay tareas aún.</p>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+EXAMEN - SOFTWARE II
+=====================
+Aplicación Web: Gestión de Tareas (CRUD)
+
+DESCRIPCIÓN:
+------------
+Desarrollar una aplicación web fullstack básica para gestionar tareas personales.
+La aplicación debe permitir crear, listar, editar y eliminar tareas.
+
+REQUERIMIENTOS FUNCIONALES:
+----------------------------
+1. Listar todas las tareas almacenadas en la base de datos.
+2. Crear una nueva tarea con título, descripción y estado (pendiente/completada).
+3. Editar una tarea existente (modificar título, descripción o estado).
+4. Eliminar una tarea.
+5. El frontend debe consumir la API REST del backend mediante fetch/AJAX.
+
+STACK TECNOLÓGICO:
+------------------
+- Backend  : Node.js + Express
+- Base de datos: SQLite (archivo local)
+- Frontend : HTML + CSS + JavaScript (vanilla)
+
+ESTRUCTURA DEL PROYECTO:
+-------------------------
+Exmen_Softwareii/
+├── backend/
+│   ├── server.js        (servidor Express + rutas API)
+│   └── package.json
+├── frontend/
+│   ├── index.html       (interfaz de usuario)
+│   ├── style.css        (estilos)
+│   └── app.js           (lógica frontend)
+├── DataBase/
+│   └── schema.sql       (script SQL de la tabla tareas)
+└── enunciado.txt
+
+MODELO DE DATOS (tabla: tareas):
+---------------------------------
+id          INTEGER  PRIMARY KEY AUTOINCREMENT
+titulo      TEXT     NOT NULL
+descripcion TEXT
+estado      TEXT     DEFAULT 'pendiente'  -- 'pendiente' | 'completada'
+creado_en   DATETIME DEFAULT CURRENT_TIMESTAMP
+
+API REST:
+---------
+GET    /api/tareas          → Listar todas las tareas
+POST   /api/tareas          → Crear nueva tarea
+PUT    /api/tareas/:id      → Actualizar tarea
+DELETE /api/tareas/:id      → Eliminar tarea
+
+CRITERIOS DE EVALUACIÓN:
+--------------------------
+- Funcionalidad CRUD completa y sin errores (Crear, Leer, Actualizar, Eliminar).
+- Comunicación fluida entre el Frontend y Backend usando Fetch API.
+- Persistencia de datos en la base de datos SQLite.
+- Diseño de interfaz intuitivo y responsivo.
+- Código limpio, organizado y debidamente comentado.
+
+INSTRUCCIONES DE INSTALACIÓN Y EJECUCIÓN:
+-----------------------------------------
+1. Descargar el proyecto y descomprimirlo en su entorno local.
+2. Abrir una terminal en la carpeta 'backend/'.
+3. Ejecutar el comando 'npm install' para instalar las dependencias necesarias.
+4. Iniciar el servidor con el comando 'node server.js' o 'npm start'.
+5. El servidor estará disponible en: http://localhost:3000
+6. Abrir el archivo 'frontend/index.html' directamente en un navegador o mediante Live Server.
+
+CONSIDERACIONES TÉCNICAS:
+-------------------------
+- El puerto por defecto del servidor es el 3000.
+- Asegúrese de que no haya otros procesos ocupando dicho puerto.
+- La base de datos se genera automáticamente al iniciar el servidor por primera vez en la carpeta 'DataBase/'.
+
+FORMATO DE ENTREGA:
+------------------
+- El proyecto debe entregarse en un archivo comprimido (.zip o .rar) con el nombre:
+  Apellido_Nombre_Examen_SoftwareII.zip
+- No es necesario incluir la carpeta 'node_modules'.
+
+DATOS DEL ALUMNO:
+-----------------
+Nombre: [Escriba su nombre completo aquí]
+CI: [Escriba su CI aquí]
+Fecha: 06/04/2026
+
+=============================================================
+            FIN DEL ENUNCIADO - BUENA SUERTE
+=============================================================
