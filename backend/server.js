@@ -4,66 +4,113 @@ const path    = require('path');
 const Database = require('better-sqlite3');
 
 const app = express();
-const PORT = 3000;
+const PUERTO_SERVIDOR = 3000;
 
-// Middlewares
+// --- CONFIGURACIÓN DE MIDDLEWARES ---
 app.use(cors());
 app.use(express.json());
 
-// Base de datos SQLite
-const db = new Database(path.join(__dirname, '..', 'DataBase', 'tareas.db'));
+// --- INICIALIZACIÓN DE LA BASE DE DATOS LOCAL (SQLite) ---
+// Ya se está utilizando SQLite como fue solicitado mediante "better-sqlite3"
+const rutaBaseDatos = path.join(__dirname, '..', 'DataBase', 'tareas.db');
+const conexionDB = new Database(rutaBaseDatos);
 
-// Crear tabla si no existe
-db.exec(`
-  CREATE TABLE IF NOT EXISTS tareas (
-    id          INTEGER  PRIMARY KEY AUTOINCREMENT,
-    titulo      TEXT     NOT NULL,
-    descripcion TEXT,
-    estado      TEXT     DEFAULT 'pendiente',
-    creado_en   DATETIME DEFAULT CURRENT_TIMESTAMP
-  )
-`);
+crearTablaTareasSiNoExiste();
 
-// ─── RUTAS API ───────────────────────────────────────────────
+function crearTablaTareasSiNoExiste() {
+  conexionDB.exec(`
+    CREATE TABLE IF NOT EXISTS tareas (
+      id          INTEGER  PRIMARY KEY AUTOINCREMENT,
+      titulo      TEXT     NOT NULL,
+      descripcion TEXT,
+      estado      TEXT     DEFAULT 'pendiente',
+      creado_en   DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+}
 
-// GET /api/tareas → Listar todas
-app.get('/api/tareas', (req, res) => {
-  const tareas = db.prepare('SELECT * FROM tareas ORDER BY creado_en DESC').all();
-  res.json(tareas);
-});
+// --- LÓGICA DE CONTROLADORES DE TAREAS (Refactorización) ---
+function obtenerTodasLasTareas(req, res) {
+  try {
+    const consulta = conexionDB.prepare('SELECT * FROM tareas ORDER BY creado_en DESC');
+    const listadoTareas = consulta.all();
+    res.json(listadoTareas);
+  } catch (error) {
+    res.status(500).json({ error: 'Error interno obteniendo tareas' });
+  }
+}
 
-// POST /api/tareas → Crear nueva tarea
-app.post('/api/tareas', (req, res) => {
-  const { titulo, descripcion, estado } = req.body;
-  if (!titulo) return res.status(400).json({ error: 'El título es obligatorio' });
-  const stmt   = db.prepare('INSERT INTO tareas (titulo, descripcion, estado) VALUES (?, ?, ?)');
-  const result = stmt.run(titulo, descripcion || '', estado || 'pendiente');
-  const nueva  = db.prepare('SELECT * FROM tareas WHERE id = ?').get(result.lastInsertRowid);
-  res.status(201).json(nueva);
-});
+function crearNuevaTarea(req, res) {
+  try {
+    const { titulo, descripcion = '', estado = 'pendiente' } = req.body;
+    
+    if (!titulo) {
+      return res.status(400).json({ error: 'El título es obligatorio' });
+    }
+    
+    const consultaInsertar = conexionDB.prepare('INSERT INTO tareas (titulo, descripcion, estado) VALUES (?, ?, ?)');
+    const resultadoExito = consultaInsertar.run(titulo, descripcion, estado);
+    
+    const tareaRecienCreada = obtenerTareaPorIdInterno(resultadoExito.lastInsertRowid);
+    res.status(201).json(tareaRecienCreada);
+  } catch (error) {
+    res.status(500).json({ error: 'Error al crear la tarea en la BD' });
+  }
+}
 
-// PUT /api/tareas/:id → Actualizar tarea
-app.put('/api/tareas/:id', (req, res) => {
-  const { id } = req.params;
-  const { titulo, descripcion, estado } = req.body;
-  const tarea = db.prepare('SELECT * FROM tareas WHERE id = ?').get(id);
-  if (!tarea) return res.status(404).json({ error: 'Tarea no encontrada' });
-  db.prepare('UPDATE tareas SET titulo=?, descripcion=?, estado=? WHERE id=?')
-    .run(titulo ?? tarea.titulo, descripcion ?? tarea.descripcion, estado ?? tarea.estado, id);
-  const actualizada = db.prepare('SELECT * FROM tareas WHERE id = ?').get(id);
-  res.json(actualizada);
-});
+function actualizarTarea(req, res) {
+  try {
+    const idBuscado = req.params.id;
+    const { titulo, descripcion, estado } = req.body;
+    
+    const tareaExistente = obtenerTareaPorIdInterno(idBuscado);
+    if (!tareaExistente) {
+      return res.status(404).json({ error: 'Tarea no encontrada' });
+    }
+    
+    const tituloFinal = titulo ?? tareaExistente.titulo;
+    const descFinal = descripcion ?? tareaExistente.descripcion;
+    const estadoFinal = estado ?? tareaExistente.estado;
+    
+    conexionDB.prepare('UPDATE tareas SET titulo=?, descripcion=?, estado=? WHERE id=?')
+              .run(tituloFinal, descFinal, estadoFinal, idBuscado);
+              
+    const tareaActualizada = obtenerTareaPorIdInterno(idBuscado);
+    res.json(tareaActualizada);
+  } catch (error) {
+    res.status(500).json({ error: 'Error al actualizar la tarea' });
+  }
+}
 
-// DELETE /api/tareas/:id → Eliminar tarea
-app.delete('/api/tareas/:id', (req, res) => {
-  const { id } = req.params;
-  const tarea = db.prepare('SELECT * FROM tareas WHERE id = ?').get(id);
-  if (!tarea) return res.status(404).json({ error: 'Tarea no encontrada' });
-  db.prepare('DELETE FROM tareas WHERE id = ?').run(id);
-  res.json({ mensaje: 'Tarea eliminada correctamente' });
-});
+function eliminarTareaLogica(req, res) {
+  try {
+    const idABorrar = req.params.id;
+    const tareaExistente = obtenerTareaPorIdInterno(idABorrar);
+    
+    if (!tareaExistente) {
+      return res.status(404).json({ error: 'Tarea no encontrada en la BD' });
+    }
+    
+    conexionDB.prepare('DELETE FROM tareas WHERE id = ?').run(idABorrar);
+    res.json({ mensaje: 'Tarea eliminada de SQLite correctamente' });
+  } catch (error) {
+    res.status(500).json({ error: 'Error interno en el servidor' });
+  }
+}
 
-// ─── INICIAR SERVIDOR ────────────────────────────────────────
-app.listen(PORT, () => {
-  console.log(`Servidor corriendo en http://localhost:${PORT}`);
+// --- FUNCIÓN UTILITARIA ---
+function obtenerTareaPorIdInterno(idDb) {
+  return conexionDB.prepare('SELECT * FROM tareas WHERE id = ?').get(idDb);
+}
+
+// --- DEFINICIÓN DE RUTAS API ---
+app.get('/api/tareas', obtenerTodasLasTareas);
+app.post('/api/tareas', crearNuevaTarea);
+app.put('/api/tareas/:id', actualizarTarea);
+app.delete('/api/tareas/:id', eliminarTareaLogica);
+
+// --- INICIO DEL SERVIDOR HTTP ---
+app.listen(PUERTO_SERVIDOR, () => {
+  console.log(`[Servidor] Atendiendo la API en http://localhost:${PUERTO_SERVIDOR}`);
+  console.log(`[SQLite] Conectada correctamente a la base de datos local en la carpeta DataBase/`);
 });
