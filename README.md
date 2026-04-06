@@ -35,3 +35,9 @@ La aplicación debe permitir crear, listar, editar y eliminar tareas.
 - `POST   /api/tareas`         → Crear nueva tarea
 - `PUT    /api/tareas/:id`     → Actualizar tarea
 - `DELETE /api/tareas/:id`     → Eliminar tarea
+
+## Análisis Arquitectónico
+El proyecto implementa una arquitectura **Cliente-Servidor (Modular)**:
+- **Capa de Presentación (Frontend):** Desarrollada con HTML, CSS, y JavaScript Vanilla. Maneja la interacción del usuario de forma asíncrona consumiendo servicios REST (Fetch API) operando conceptualmente como una Single Page Application (SPA) para mejorar la Experiencia de Usuario sin recarga.
+- **Capa Lógica y Control (Backend):** Servidor HTTP construido sobre Node.js y Express. Ejerce funciones de orquestador (API RESTful genérica) controlando las peticiones entrantes, aplicando validaciones de negocio en módulos puramente abstractos e independientes, y unificando el esquema estructurado en objetos JSON.
+- **Capa de Persistencia de Datos:** Utilización del motor relacional **SQLite** de forma local. Mantiene de manera nativa la eficiencia e inmediatez para el guardado y manipulación de datos sin necesidad de configurar servicios de base de datos grandes.
