@@ -30,6 +30,8 @@ function crearTablaTareasSiNoExiste() {
 }
 
 // --- LÓGICA DE CONTROLADORES DE TAREAS (Refactorización) ---
+const { validarDatosTarea } = require('./utils');
+
 function obtenerTodasLasTareas(req, res) {
   try {
     const consulta = conexionDB.prepare('SELECT * FROM tareas ORDER BY creado_en DESC');
@@ -44,8 +46,10 @@ function crearNuevaTarea(req, res) {
   try {
     const { titulo, descripcion = '', estado = 'pendiente' } = req.body;
     
-    if (!titulo) {
-      return res.status(400).json({ error: 'El título es obligatorio' });
+    // Validando a través de la función de regla de negocio testeada
+    const validacion = validarDatosTarea(titulo, estado);
+    if (!validacion.valido) {
+      return res.status(400).json({ error: validacion.error });
     }
     
     const consultaInsertar = conexionDB.prepare('INSERT INTO tareas (titulo, descripcion, estado) VALUES (?, ?, ?)');
